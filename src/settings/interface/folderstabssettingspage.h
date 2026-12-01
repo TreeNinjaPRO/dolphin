@@ -69,6 +69,7 @@ private:
     QCheckBox *m_splitView;
     QCheckBox *m_filterBar;
     QCheckBox *m_showFullPathInTitlebar;
+    QCheckBox *m_useKioFuseForSmb;
     QCheckBox *m_openExternallyCalledFolderInNewTab;
 
     QComboBox *m_closeSplitComboBox;

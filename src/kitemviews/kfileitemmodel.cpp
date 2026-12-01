@@ -28,6 +28,9 @@
 
 #ifndef QT_NO_ACCESSIBILITY
 #include <QAccessible>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusReply>
 #endif
 #include <QElapsedTimer>
 #include <QMimeData>
@@ -616,12 +619,33 @@ QMimeData *KFileItemModel::createMimeData(const KItemSet &indexes) const
             urls << item.url();
 
             bool isLocal;
-            mostLocalUrls << item.mostLocalUrl(&isLocal);
+            QUrl mostLocalUrl = item.mostLocalUrl(&isLocal);
+            if (!isLocal && GeneralSettings::useKioFuseForSmb() && mostLocalUrl.scheme() == QLatin1String("smb")) {
+                mostLocalUrl = kioFuseUrl(mostLocalUrl);
+            }
+            mostLocalUrls << mostLocalUrl;
         }
     }
 
     KUrlMimeData::setUrls(urls, mostLocalUrls, data);
     return data;
+}
+
+QUrl KFileItemModel::kioFuseUrl(const QUrl &url)
+{
+    // Ask the kio-fuse daemon (D-Bus activated) to mount the URL and return
+    // the local path, so applications without KIO support get a real file.
+    QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KIOFuse"),
+                                                          QStringLiteral("/org/kde/KIOFuse"),
+                                                          QStringLiteral("org.kde.KIOFuse.VFS"),
+                                                          QStringLiteral("mountUrl"));
+    message << url.toString();
+    const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 10000);
+    if (!reply.isValid() || reply.value().isEmpty()) {
+        qCWarning(DolphinDebug) << "kio-fuse could not mount" << url << reply.error().message();
+        return url;
+    }
+    return QUrl::fromLocalFile(reply.value());
 }
 
 namespace

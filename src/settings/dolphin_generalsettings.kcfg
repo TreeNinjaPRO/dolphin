@@ -38,6 +38,10 @@
             <label>Should the full path be shown in the title bar</label>
             <default>false</default>
         </entry>
+        <entry name="UseKioFuseForSmb" type="Bool">
+            <label>Should smb:// items handed to other applications use their local kio-fuse path</label>
+            <default>false</default>
+        </entry>
         <entry name="OpenExternallyCalledFolderInNewTab" type="Bool">
             <label>Should an externally called folder open in a new tab in an existing Dolphin instance</label>
             <default>false</default>

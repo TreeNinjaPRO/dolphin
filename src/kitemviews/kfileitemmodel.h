@@ -332,6 +332,11 @@ private Q_SLOTS:
     void dispatchPendingItemsToInsert();
 
 private:
+    /**
+     * @return The local kio-fuse path of @p url, or @p url itself when kio-fuse is unavailable.
+     */
+    static QUrl kioFuseUrl(const QUrl &url);
+
     enum RoleType {
         // User visible roles:
         NoRole,

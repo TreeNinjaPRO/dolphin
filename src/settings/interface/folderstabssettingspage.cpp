@@ -43,6 +43,7 @@ FoldersTabsSettingsPage::FoldersTabsSettingsPage(QWidget *parent)
     , m_splitView(nullptr)
     , m_filterBar(nullptr)
     , m_showFullPathInTitlebar(nullptr)
+    , m_useKioFuseForSmb(nullptr)
     , m_openExternallyCalledFolderInNewTab(nullptr)
     , m_closeSplitComboBox(nullptr)
 {
@@ -117,6 +118,10 @@ FoldersTabsSettingsPage::FoldersTabsSettingsPage(QWidget *parent)
     topLayout->addRow(windowLabel, m_showFullPathInTitlebar);
     m_filterBar = new QCheckBox(i18nc("@option:check Window Startup Settings", "Show filter bar"));
     topLayout->addRow(QString(), m_filterBar);
+    m_useKioFuseForSmb = new QCheckBox(i18nc("@option:check Window Settings", "Open SMB locations through kio-fuse (local paths for other apps)"));
+    m_useKioFuseForSmb->setToolTip(i18nc("@info:tooltip",
+                                         "When copying or dragging items from smb:// locations, other applications receive a local kio-fuse path instead of the network URL."));
+    topLayout->addRow(QString(), m_useKioFuseForSmb);
 
     topLayout->addItem(new QSpacerItem(0, Dolphin::VERTICAL_SPACER_HEIGHT, QSizePolicy::Fixed, QSizePolicy::Fixed));
 
@@ -178,6 +183,7 @@ FoldersTabsSettingsPage::FoldersTabsSettingsPage(QWidget *parent)
 
     connect(m_openExternallyCalledFolderInNewTab, &QCheckBox::toggled, this, &FoldersTabsSettingsPage::slotSettingsChanged);
     connect(m_showFullPathInTitlebar, &QCheckBox::toggled, this, &FoldersTabsSettingsPage::slotSettingsChanged);
+    connect(m_useKioFuseForSmb, &QCheckBox::toggled, this, &FoldersTabsSettingsPage::slotSettingsChanged);
 
     connect(m_closeSplitComboBox, qOverload<int>(&QComboBox::currentIndexChanged), this, &FoldersTabsSettingsPage::changed);
 
@@ -227,6 +233,7 @@ void FoldersTabsSettingsPage::applySettings()
     settings->setFilterBar(m_filterBar->isChecked());
     settings->setOpenExternallyCalledFolderInNewTab(m_openExternallyCalledFolderInNewTab->isChecked());
     settings->setShowFullPathInTitlebar(m_showFullPathInTitlebar->isChecked());
+    settings->setUseKioFuseForSmb(m_useKioFuseForSmb->isChecked());
 
     settings->setAlwaysShowTabBar(m_alwaysShowTabBar->isChecked());
     settings->setShowCloseButtonOnTabs(m_showCloseButtonOnTabs->isChecked());
@@ -313,6 +320,7 @@ void FoldersTabsSettingsPage::loadSettings()
     m_splitView->setChecked(GeneralSettings::splitView());
     m_filterBar->setChecked(GeneralSettings::filterBar());
     m_showFullPathInTitlebar->setChecked(GeneralSettings::showFullPathInTitlebar());
+    m_useKioFuseForSmb->setChecked(GeneralSettings::useKioFuseForSmb());
     m_openExternallyCalledFolderInNewTab->setChecked(GeneralSettings::openExternallyCalledFolderInNewTab());
 
     m_closeSplitComboBox->setCurrentIndex(GeneralSettings::closeSplitViewChoice());
